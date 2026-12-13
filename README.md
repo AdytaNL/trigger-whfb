@@ -1,5 +1,7 @@
 # trigger-whfb
 
+> Part of **[Autopilot V2: from box to desk](https://github.com/AdytaNL/autopilot-v2)**, a chain of five small parts that takes a new Windows laptop from the box to the desk.
+
 **Start Windows Hello for Business at a fixed moment: after the restart that ends the Autopilot
 overlay, full screen, and once the user has a Primary Refresh Token (PRT), or after at most 60
 seconds without one.**
