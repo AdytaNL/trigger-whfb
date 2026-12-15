@@ -8,6 +8,8 @@
 
     - Windows Hello already set up for this user (dsregcmd NgcSet : YES): exit, keep the
       HKCU Active Setup key, so Active Setup does not start this script again for this user.
+    - Not a Microsoft Entra account (for example a local administrator): Windows Hello for
+      Business does not apply. Exit and keep the HKCU key, so it does not start again.
     - Overlay not finished yet: remove the HKCU Active Setup key and exit, so the script
       runs again at the next sign-in.
     - No handler for ms-cxh-full on this Windows build: log it, remove the HKCU key and exit.
@@ -207,6 +209,16 @@ Log-Info "Script started"
 # -----------------------------------------------------------------------
 if (& dsregcmd /status 2>$null | Where-Object { $_ -match '^\s*NgcSet\s*:\s*YES' }) {
     Log-Info "Windows Hello is already set up (NgcSet : YES) - nothing to do"
+    exit 0
+}
+
+# -----------------------------------------------------------------------
+# Not a Microsoft Entra account (Entra user SIDs start with S-1-12-1-)? Then Windows Hello for
+# Business does not apply: done (the HKCU key stays, so Active Setup does not start this again)
+# -----------------------------------------------------------------------
+$UserSid = [System.Security.Principal.WindowsIdentity]::GetCurrent().User.Value
+if ($UserSid -notlike 'S-1-12-1-*') {
+    Log-Info "Not a Microsoft Entra account ($UserSid) - Windows Hello for Business does not apply, nothing to do"
     exit 0
 }
 

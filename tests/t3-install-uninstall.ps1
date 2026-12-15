@@ -81,7 +81,7 @@ function New-ScriptCopy {
         }
     } else {
         $patches["`$ActiveSetupVersion = `$Version.Replace('.', ',')"] = "`$ActiveSetupVersion = `$Version.Replace('.', ',')`r`n$mocks"
-        if ($Version) { $patches["`$Version            = '1.0'"] = "`$Version            = '$Version'" }
+        if ($Version) { $patches["`$Version            = '1.1'"] = "`$Version            = '$Version'" }
     }
     Copy-Patched -File $Name -Destination $Destination -Patches $patches -MustNotContain @("'C:\ProgramData\TriggerWHfB'", "'HKLM:\SOFTWARE\TriggerWHfB'")
 }
@@ -132,12 +132,12 @@ $both = 'TriggerWHfB.ps1, TriggerWHfB.vbs'
 $markerSet = [regex]::Escape("REG-SET:$TestMarker|")
 $cases = @(
     @{ N='I1 install, 64-bit';                      Script='Install'; Exp=0; Acl=$true; Files=$both
-       Must='\|Version=1,0 \(String\)[\s\S]*\|IsInstalled=1 \(DWord\)[\s\S]*__TriggerWHfBTest\|Installed=1 \(DWord\)[\s\S]*__TriggerWHfBTest\|Version=1\.0 \(String\)[\s\S]*Installation finished' }
+       Must='\|Version=1,1 \(String\)[\s\S]*\|IsInstalled=1 \(DWord\)[\s\S]*__TriggerWHfBTest\|Installed=1 \(DWord\)[\s\S]*__TriggerWHfBTest\|Version=1\.1 \(String\)[\s\S]*Installation finished' }
     @{ N='I2 install, source vbs missing';          Script='Install'; Exp=1; NoVbs=$true; Must='Source file not found'; NoMarker=$true; Files='TriggerWHfB.ps1' }
     @{ N='I3 install, marker write fails';          Script='Install'; Exp=1; FailSet='Installed'; Must='\[ERROR\] \[[^\]]+\] Install marker could not be set'; MustNot='Installation finished' }
     @{ N='I4 install, 32-bit host, path w/ space';  Script='Install'; X86=$true; Exp=0; Must='restarting in 64-bit host[\s\S]*Script started[\s\S]*Installation finished'; Files=$both }
     @{ N='I5 install, 32-bit host, path no space';  Script='Install'; X86=$true; NoSpace=$true; Exp=0; Must='restarting in 64-bit host[\s\S]*Installation finished'; Files=$both }
-    @{ N='I6 install, version 1.1 -> Active Setup'; Script='Install'; Version='1.1'; Exp=0; Must='Installed Components\\\{TriggerWHfB\}\|Version=1,1 \(String\)[\s\S]*__TriggerWHfBTest\|Version=1\.1 \(String\)' }
+    @{ N='I6 install, version 1.2 -> Active Setup'; Script='Install'; Version='1.2'; Exp=0; Must='Installed Components\\\{TriggerWHfB\}\|Version=1,2 \(String\)[\s\S]*__TriggerWHfBTest\|Version=1\.2 \(String\)' }
     @{ N='I7 install, folder already exists';       Script='Install'; Pre=$true; Exp=0; Must='Install folder already exists[\s\S]*Permissions set'; Files=$both }
     @{ N='I8 install, Copy-Item fails (locked)';    Script='Install'; Pre=$true; LockFile='TriggerWHfB.vbs'; Exp=1
        Must='\[ERROR\] \[[^\]]+\] Error copying TriggerWHfB\.vbs: '; MustNot='TriggerWHfB\.vbs copied|Active Setup entry created|Installation finished'; NoMarker=$true; NoActiveSetup=$true }

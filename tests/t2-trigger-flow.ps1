@@ -63,6 +63,7 @@ $patches = [ordered]@{
     "`$OverlayRoot     = 'C:\ProgramData\AutopilotOverlay'"                                                   = '$OverlayRoot     = $env:T_OVERLAY'
     "`$ActiveSetupHKCU = 'HKCU:\SOFTWARE\Microsoft\Active Setup\Installed Components\{TriggerWHfB}'"          = '$ActiveSetupHKCU = $env:T_HKCU'
     "`$UriHandlerKey   = 'Registry::HKEY_CLASSES_ROOT\ms-cxh-full'"                                           = '$UriHandlerKey   = $env:T_HANDLER'
+    '$UserSid = [System.Security.Principal.WindowsIdentity]::GetCurrent().User.Value'                         = '$UserSid = if ($env:T_SID) { $env:T_SID } else { [System.Security.Principal.WindowsIdentity]::GetCurrent().User.Value }'
     '$ActiveSetupWaitSeconds = 60'                                                                            = ($mocks -replace "`r?`n", "`r`n")
 }
 $TestScript = Join-Path $work 'TriggerWHfB.ps1'
@@ -92,6 +93,7 @@ function Invoke-Scenario {
     $env:T_NGC = $S.Ngc; $env:T_PRT_AFTER = "$($S.Prt)"; $env:T_SP_FAIL = $S.SpFail; $env:T_DSREG_EXIT = $S.DsregExit
     $env:T_KEY_WAIT = $(if ($S.KeyWait) { "$($S.KeyWait)" } else { '60' })
     $env:T_REAL_SLEEP = $S.RealSleep; $env:T_KEY_AFTER = $S.KeyAfter
+    $env:T_SID = $(if ($S.Sid) { $S.Sid } else { 'S-1-12-1-1-2-3-4' })
     $env:LOCALAPPDATA = $lad
 
     $exe = if ($S.X86) { $PS32 } else { $HostExe }
@@ -137,6 +139,8 @@ $scenarios = @(
     @{ N='19 Key after 3 s, handler missing';      Ngc='NO';  State=$stateDone; Prt=0; NoHkcu=$true; KeyAfter='3'; NoHandler=$true; Exp=@(0,'removed',$false,0,3,1,'(?s)No handler.*entry removed \(waited 3 seconds') }
     @{ N='20 Key after 3 s, before provisioning';  Ngc='NO';  State=$stateDone; Prt=0; NoHkcu=$true; KeyAfter='3'; Exp=@(0,'removed',$true,0,3,2,'(?s)entry removed \(waited 3 seconds.*Starting Windows Hello provisioning.*Script finished') }
     @{ N='21 Key never appears (default 60 s)';    Ngc='NO';  State=$stateOpen; Prt=0; NoHkcu=$true; Exp=@(0,'removed',$false,0,60,1,'HKCU Active Setup key did not appear within 60 seconds - not removed') }
+    # A local account (for example the renamed built-in administrator) has no Entra identity
+    @{ N='22 Local account, not Entra';            Ngc='NO';  State=$stateDone; Prt=0; Sid='S-1-5-21-1-2-3-500'; Exp=@(0,'kept',$false,0,0,1,'Not a Microsoft Entra account \(S-1-5-21-1-2-3-500\)') }
 )
 
 foreach ($s in $scenarios) {

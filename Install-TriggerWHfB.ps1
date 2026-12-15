@@ -11,7 +11,7 @@
 # -----------------------------------------------------------------------
 # Settings
 # -----------------------------------------------------------------------
-$Version            = '1.0'
+$Version            = '1.1'
 $InstallDir         = 'C:\ProgramData\TriggerWHfB'
 $MarkerPath         = 'HKLM:\SOFTWARE\TriggerWHfB'
 $ActiveSetupPath    = 'HKLM:\SOFTWARE\Microsoft\Active Setup\Installed Components\{TriggerWHfB}'

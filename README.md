@@ -55,8 +55,8 @@ Intune Win32 app (SYSTEM)
     copies TriggerWHfB.ps1 + TriggerWHfB.vbs to C:\ProgramData\TriggerWHfB
       (inheritance off; SYSTEM and Administrators full control, Users read and execute)
     creates HKLM\...\Active Setup\Installed Components\{TriggerWHfB}
-      (StubPath: wscript TriggerWHfB.vbs, Version derived from the script version, e.g. 1,0)
-    sets the marker HKLM\SOFTWARE\TriggerWHfB  Version = "1.0", Installed = 1
+      (StubPath: wscript TriggerWHfB.vbs, Version derived from the script version, e.g. 1,1)
+    sets the marker HKLM\SOFTWARE\TriggerWHfB  Version = "1.1", Installed = 1
         |
         v
 Every sign-in where Active Setup runs the entry (user context)
@@ -193,7 +193,7 @@ tests\                      tests on copies with patched paths and mocks; run te
      or 23H2 with KB5035942 or later, or Windows 11 24H2 or later
      ([Microsoft Learn: device preparation requirements](https://learn.microsoft.com/autopilot/device-preparation/requirements)).
    - Detection rule: registry, key path `HKEY_LOCAL_MACHINE\SOFTWARE\TriggerWHfB`, value name
-     `Version`, detection method String comparison, operator Equals, value `1.0`.
+     `Version`, detection method String comparison, operator Equals, value `1.1`.
      Associated with a 32-bit app on 64-bit clients: No
    - Return codes: keep the defaults. The install and uninstall scripts exit with 0 on success and
      1 on failure, and restart themselves in 64-bit PowerShell when Intune starts them in 32-bit.
